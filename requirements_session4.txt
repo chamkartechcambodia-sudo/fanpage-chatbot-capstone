@@ -1,0 +1,11 @@
+# Session 4 — "Act": write bookings/customer info into Google Sheets.
+# Adds on top of Sessions 1-3. Install all four for a fresh machine:
+#   pip install -r requirements.txt
+#   pip install -r requirements_session2.txt
+#   pip install -r requirements_session3.txt
+#   pip install -r requirements_session4.txt
+#
+# gspread talks to the Google Sheets API; it pulls in google-auth (already present)
+# for the service-account credentials.
+
+gspread

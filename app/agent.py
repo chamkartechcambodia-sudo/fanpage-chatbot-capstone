@@ -15,6 +15,7 @@ from app.config import settings
 from app.memory import get_history
 from app.prompts import SYSTEM_PROMPT
 from app.tools.faq_search import search_faq
+from app.tools.sheets import save_booking
 
 logger = logging.getLogger(__name__)
 _agent = None  # singleton, set once in build_agent()
@@ -28,7 +29,7 @@ def build_agent():
     Picks the LLM from settings.llm_provider (Gemini or OpenAI), then builds a
     LangChain agent with create_agent() using SYSTEM_PROMPT.
 
-    Session 4: also attach the save_booking tool via the tools= argument.
+    Session 3-4: attach tools (search_faq, save_to_sheet) via the tools= argument.
     """
     global _agent
 
@@ -43,10 +44,13 @@ def build_agent():
     else:
         raise ValueError(f"Unknown LLM_PROVIDER: {settings.llm_provider}")
 
-    # Session 4: add save_booking to the tools list
-    _agent = create_agent(llm, tools=[search_faq], system_prompt=SYSTEM_PROMPT)
+  
+
+    # Session 3-4: add tools=[search_faq, save_to_sheet] to the call below
+    _agent = create_agent(llm, tools=[search_faq,save_booking], system_prompt=SYSTEM_PROMPT)
     logger.info("Agent built (provider=%s).", settings.llm_provider)
     return _agent
+    
 
 
 async def reply(user_id: str, message: str) -> str:
@@ -66,3 +70,4 @@ async def reply(user_id: str, message: str) -> str:
     history.add_user_message(message)
     history.add_ai_message(reply_text)
     return reply_text
+    

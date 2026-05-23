@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 4 · Teaching Script — Give Your Bot Hands</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F4F1EA; --bg-grid: #E8E3D6; --paper: #FFFEFC; --paper-soft: #FBF9F4;
+  --ink: #161A23; --ink-soft: #4A4F5C; --ink-faint: #8B8E97; --rule: #D9D2BF; --rule-soft: #E8E1CC;
+  --navy: #1E3A5F; --navy-soft: #2C5282; --coral: #DD5A3B; --amber: #B8842C; --moss: #4A7C59;
+  --plum: #6B2D5C; --plum-soft: #8B4577; --code-bg: #EFEADD;
+  --shadow: 0 1px 0 rgba(30,58,95,0.05), 0 4px 12px rgba(30,58,95,0.06);
+  --shadow-lift: 0 4px 0 rgba(30,58,95,0.06), 0 10px 28px rgba(30,58,95,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); background-image: linear-gradient(var(--bg-grid) 1px, transparent 1px), linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px); background-size: 24px 24px; background-position: -1px -1px; color: var(--ink); font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+.container { max-width: 900px; margin: 0 auto; padding: 56px 32px 100px; }
+.brief { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 48px 52px 44px; position: relative; margin-bottom: 48px; box-shadow: var(--shadow-lift); overflow: hidden; }
+.brief::before { content: ''; position: absolute; top: 0; left: 0; width: 6px; height: 100%; background: linear-gradient(to bottom, var(--plum), var(--amber)); }
+.brief::after { content: ''; position: absolute; top: -60px; right: -60px; width: 240px; height: 240px; background: radial-gradient(circle, rgba(107,45,92,0.14), transparent 70%); pointer-events: none; }
+.tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; position: relative; }
+.tag { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 10px; border-radius: 2px; font-weight: 600; }
+.tag.course { background: var(--plum); color: var(--paper); }
+.tag.level { background: var(--amber); color: var(--paper); }
+.tag.deadline { background: var(--paper); color: var(--ink); border: 1px solid var(--ink); }
+h1.project-title { font-family: 'Fraunces', serif; font-weight: 500; font-size: 3rem; line-height: 1.05; letter-spacing: -0.028em; color: var(--ink); margin-bottom: 6px; position: relative; }
+h1.project-title em { font-style: italic; color: var(--plum); font-weight: 500; }
+.project-sub { font-family: 'Fraunces', serif; font-style: italic; font-size: 1.2rem; color: var(--ink-soft); font-weight: 400; margin-bottom: 28px; position: relative; }
+.scenario { background: var(--paper-soft); border-left: 3px solid var(--plum); padding: 20px 24px; margin: 0; position: relative; font-size: 0.98rem; }
+.scenario-label { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--plum); font-weight: 700; margin-bottom: 10px; }
+.scenario p { margin-bottom: 10px; color: var(--ink-soft); }
+.scenario p:last-child { margin-bottom: 0; }
+.scenario strong { color: var(--ink); font-weight: 600; }
+.info-strip { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); margin-bottom: 48px; overflow: hidden; }
+.info-cell { padding: 18px 22px; border-right: 1px solid var(--rule-soft); }
+.info-cell:last-child { border-right: none; }
+.info-label { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 6px; font-weight: 600; }
+.info-value { font-family: 'Fraunces', serif; font-size: 1.05rem; font-weight: 500; color: var(--ink); line-height: 1.2; }
+.info-value small { font-family: 'DM Sans', sans-serif; font-size: 0.78rem; color: var(--ink-soft); font-weight: 400; display: block; margin-top: 2px; }
+.section-heading { display: flex; align-items: baseline; gap: 14px; margin: 48px 0 24px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
+.section-heading h2 { font-family: 'Fraunces', serif; font-size: 1.8rem; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+.section-heading h2 em { font-style: italic; color: var(--plum); font-weight: 500; }
+.section-heading .section-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--ink-faint); letter-spacing: 0.1em; margin-left: auto; }
+.objectives { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 24px 28px; margin-bottom: 32px; }
+.objectives h3 { font-family: 'Fraunces', serif; font-size: 1.1rem; font-weight: 600; color: var(--plum); margin-bottom: 12px; }
+.objectives ul { list-style: none; }
+.objectives ul li { padding: 6px 0 6px 28px; position: relative; color: var(--ink-soft); }
+.objectives ul li::before { content: '✓'; position: absolute; left: 0; top: 6px; color: var(--moss); font-weight: 700; }
+.dataset-table { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; margin: 16px 0 32px; }
+.dataset-table th { text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper); background: var(--ink); padding: 12px 16px; font-weight: 600; }
+.dataset-table td { padding: 12px 16px; border-bottom: 1px solid var(--rule-soft); vertical-align: top; font-size: 0.92rem; color: var(--ink-soft); }
+.dataset-table tr:last-child td { border-bottom: none; }
+.dataset-table td:first-child { font-weight: 600; color: var(--plum); width: 14%; font-family: 'JetBrains Mono', monospace; }
+.dataset-table td:nth-child(2) { width: 16%; font-family: 'JetBrains Mono', monospace; }
+.dataset-table code { font-size: 0.82em; }
+.task { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; margin-bottom: 22px; position: relative; box-shadow: var(--shadow); transition: box-shadow 0.2s ease; }
+.task:hover { box-shadow: var(--shadow-lift); }
+.task-header { padding: 22px 28px 18px; border-bottom: 1px solid var(--rule-soft); display: grid; grid-template-columns: 56px 1fr auto; gap: 18px; align-items: center; }
+.task-num { width: 48px; height: 48px; background: var(--plum); color: var(--paper); display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 500; border-radius: 4px; }
+.task-title-block .task-title { font-family: 'Fraunces', serif; font-size: 1.35rem; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); line-height: 1.2; margin-bottom: 4px; }
+.task-title-block .task-title em { font-style: italic; color: var(--plum); font-weight: 500; }
+.task-goal { font-family: 'Fraunces', serif; font-style: italic; font-size: 0.95rem; color: var(--ink-soft); }
+.task-meta { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.task-time { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--paper); background: var(--navy); padding: 3px 10px; border-radius: 12px; letter-spacing: 0.04em; font-weight: 600; }
+.task-body { padding: 22px 28px 26px; }
+.task-body h4 { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); margin: 18px 0 10px; font-weight: 600; }
+.task-body h4:first-child { margin-top: 0; }
+.task-body p { color: var(--ink-soft); margin-bottom: 10px; }
+.task-body strong { color: var(--ink); font-weight: 600; }
+.task-body ul, .task-body ol { padding-left: 24px; margin: 8px 0 12px; }
+.task-body ul li, .task-body ol li { margin-bottom: 6px; color: var(--ink-soft); }
+.callout { margin: 14px 0; padding: 14px 18px; border-radius: 3px; border: 1px solid; font-size: 0.93rem; }
+.callout-label { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.callout p { margin-bottom: 6px; color: var(--ink-soft); }
+.callout p:last-child { margin-bottom: 0; }
+.callout strong { color: var(--ink); }
+.callout ul { padding-left: 22px; margin: 4px 0; }
+.callout ul li { color: var(--ink-soft); margin-bottom: 4px; }
+.callout.hint { background: #FFF7E8; border-color: #F0E0B0; }
+.callout.hint .callout-label { color: var(--amber); }
+.callout.hint .callout-label::before { content: '💡'; }
+.callout.warning { background: #FAEEEA; border-color: #E8C5B5; }
+.callout.warning .callout-label { color: var(--coral); }
+.callout.warning .callout-label::before { content: '⚠'; }
+.callout.think { background: #EDF1F7; border-color: #C2CFE0; }
+.callout.think .callout-label { color: var(--navy); }
+.callout.think .callout-label::before { content: '?'; font-weight: 900; font-family: 'Fraunces', serif; }
+.callout.say { background: #F3F0FA; border-color: #D9CEEC; }
+.callout.say .callout-label { color: var(--plum); }
+.callout.say .callout-label::before { content: '🗣'; }
+.callout.say p { font-family: 'Fraunces', serif; font-style: italic; font-size: 1rem; color: var(--ink-soft); }
+.callout.ask { background: #EAF1F8; border-color: #BFD2E6; }
+.callout.ask .callout-label { color: var(--navy-soft); }
+.callout.ask .callout-label::before { content: '🙋'; }
+.callout.demo { background: #ECF3EE; border-color: #B9D2C2; }
+.callout.demo .callout-label { color: var(--moss); }
+.callout.demo .callout-label::before { content: '▶'; }
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 8px; }
+.flow-step { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 14px 16px; }
+.flow-step .fs-num { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--plum); font-weight: 700; letter-spacing: 0.12em; }
+.flow-step .fs-name { font-family: 'Fraunces', serif; font-weight: 600; font-size: 0.98rem; color: var(--ink); margin: 2px 0 4px; }
+.flow-step .fs-desc { font-size: 0.8rem; color: var(--ink-soft); line-height: 1.4; }
+pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 3px; padding: 14px 18px; overflow-x: auto; margin: 10px 0; font-family: 'JetBrains Mono', monospace; font-size: 0.83rem; line-height: 1.6; color: var(--ink); position: relative; }
+pre::before { content: attr(data-lang); position: absolute; top: 0; right: 0; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); background: var(--paper-soft); padding: 2px 9px; border-bottom-left-radius: 3px; font-weight: 700; }
+code { font-family: 'JetBrains Mono', monospace; font-size: 0.86em; background: var(--code-bg); padding: 1px 6px; border-radius: 2px; color: var(--plum); font-weight: 500; }
+pre code { background: transparent; padding: 0; color: var(--ink); font-size: inherit; font-weight: 400; }
+.tok-kw { color: var(--coral); font-weight: 600; } .tok-fn { color: var(--navy); } .tok-str { color: var(--moss); } .tok-cmt { color: var(--ink-faint); font-style: italic; } .tok-var { color: var(--plum); font-weight: 600; }
+.shot { margin: 16px 0 4px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: var(--paper); box-shadow: var(--shadow); }
+.shot-chrome { display: flex; align-items: center; gap: 7px; padding: 8px 12px; background: #ECE7DA; border-bottom: 1px solid var(--rule); }
+.shot-chrome .dot { width: 10px; height: 10px; border-radius: 50%; background: #CFC8B5; }
+.shot-chrome .dot.r { background: #E08A6F; } .shot-chrome .dot.y { background: #E0B86F; } .shot-chrome .dot.g { background: #8FB89A; }
+.shot-url { margin-left: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--ink-faint); background: var(--paper); border: 1px solid var(--rule-soft); border-radius: 10px; padding: 3px 12px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shot-body { padding: 20px; background: #FAF8F2; }
+.shot figcaption { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--ink-faint); padding: 9px 14px; letter-spacing: 0.04em; border-top: 1px dashed var(--rule-soft); background: var(--paper); }
+.shot figcaption b { color: var(--plum); font-weight: 700; }
+.chat { display: flex; flex-direction: column; gap: 10px; }
+.bubble { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 0.86rem; line-height: 1.5; }
+.bubble.user { align-self: flex-end; background: var(--navy); color: #fff; border-bottom-right-radius: 4px; }
+.bubble.bot { align-self: flex-start; background: var(--paper); border: 1px solid var(--rule); color: var(--ink-soft); border-bottom-left-radius: 4px; }
+.bubble .who { font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; display: block; margin-bottom: 3px; }
+.submission { background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; padding: 32px 36px; margin-top: 48px; position: relative; }
+.submission .corner { position: absolute; top: -12px; left: 24px; background: var(--ink); color: var(--paper); font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 4px 14px; font-weight: 700; }
+.submission h2 { font-family: 'Fraunces', serif; font-size: 1.6rem; font-weight: 600; margin-bottom: 16px; letter-spacing: -0.015em; }
+.submission h2 em { font-style: italic; color: var(--plum); }
+.checklist { list-style: none; margin: 16px 0; }
+.checklist li { padding: 10px 0 10px 36px; position: relative; border-bottom: 1px dashed var(--rule-soft); color: var(--ink-soft); }
+.checklist li:last-child { border-bottom: none; }
+.checklist li::before { content: ''; position: absolute; left: 0; top: 14px; width: 18px; height: 18px; border: 2px solid var(--ink); border-radius: 3px; background: var(--paper); }
+.checklist li strong { color: var(--ink); }
+footer { margin-top: 60px; padding-top: 30px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--ink-faint); letter-spacing: 0.05em; }
+.ornament { text-align: center; margin: 36px 0; color: var(--rule); font-family: 'Fraunces', serif; letter-spacing: 0.6em; font-size: 0.9rem; }
+@media (max-width: 720px) {
+  .container { padding: 32px 18px 60px; } .brief { padding: 32px 24px; } h1.project-title { font-size: 2rem; }
+  .info-strip { grid-template-columns: 1fr 1fr; } .info-cell:nth-child(1), .info-cell:nth-child(2) { border-bottom: 1px solid var(--rule-soft); } .info-cell:nth-child(2) { border-right: none; }
+  .flow { grid-template-columns: 1fr 1fr; } .task-header { grid-template-columns: 44px 1fr; gap: 14px; }
+  .task-meta { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; margin-top: 8px; } .task-num { width: 36px; height: 36px; font-size: 1.1rem; }
+  .task-body, .task-header { padding-left: 20px; padding-right: 20px; } .submission { padding: 24px; }
+}
+@media print { body { background: white; } .container { max-width: 100%; padding: 20px; } .task { page-break-inside: avoid; box-shadow: none; } .brief, .submission, .shot { box-shadow: none; } .brief::after { display: none; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="brief">
+  <div class="tag-row">
+    <span class="tag course">Session 4 · Teaching Script</span>
+    <span class="tag level">For Instructors</span>
+    <span class="tag deadline">~ 100 min class</span>
+  </div>
+  <h1 class="project-title">Give Your Bot<br><em>Hands</em></h1>
+  <p class="project-sub">Instructor's lesson plan — what to say, demo, and ask as students give the bot its final power: taking real action by writing bookings into Google Sheets.</p>
+  <div class="scenario">
+    <div class="scenario-label">How to use this script</div>
+    <p>Teacher-facing companion to <code>session4_sheets_guide_en.html</code>. Each segment has <strong>🗣 Say this</strong>, <strong>▶ Demo</strong>, <strong>🙋 Ask the class</strong>, <strong>⚠ Watch for</strong>. Total ≈ 100 min with a break. The new concept is <strong>tools that change the world</strong> (write data), plus the Google Cloud auth dance — budget extra patience for the service-account setup.</p>
+  </div>
+</div>
+
+<div class="info-strip">
+  <div class="info-cell"><div class="info-label">Duration</div><div class="info-value">~100<small>minutes</small></div></div>
+  <div class="info-cell"><div class="info-label">Format</div><div class="info-value">Live-code<small>+ guided practice</small></div></div>
+  <div class="info-cell"><div class="info-label">Audience</div><div class="info-value">Session 3 done<small>RAG works</small></div></div>
+  <div class="info-cell"><div class="info-label">Outcome</div><div class="info-value">Booking bot<small>writes to Sheets</small></div></div>
+</div>
+
+<div class="objectives">
+  <h3>By the end, students can…</h3>
+  <ul>
+    <li>Explain the difference between a <strong>read tool</strong> (FAQ) and a <strong>write tool</strong> (booking)</li>
+    <li>Explain what a <strong>service account</strong> is and why the sheet must be shared with it</li>
+    <li>Build a multi-argument tool and let the agent <strong>gather details across turns</strong> before acting</li>
+    <li>Diagnose the Session-4 gotchas: 403 (not shared), API not enabled, missing fields</li>
+  </ul>
+</div>
+
+<div class="callout demo" style="margin-bottom: 8px;">
+  <div class="callout-label">Before class — set up</div>
+  <ul>
+    <li>Have your own Google Cloud project + service account ready to demo on the projector.</li>
+    <li>Tell students to create a Google account &amp; a blank Sheet beforehand.</li>
+    <li>Warn them: the Google Cloud UI is dense — they should follow the guide screen-by-screen.</li>
+  </ul>
+</div>
+
+<div class="section-heading"><h2>Lesson <em>at a glance</em></h2><span class="section-tag">agenda</span></div>
+<table class="dataset-table">
+  <thead><tr><th>Seg</th><th>Time</th><th>Focus &amp; goal</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>10 min</td><td><strong>Recap &amp; hook</strong> — bot knows facts but can't DO anything; today it acts</td></tr>
+    <tr><td>1</td><td>12 min</td><td><strong>Concept</strong> — read vs write tools; service accounts &amp; sharing</td></tr>
+    <tr><td>2</td><td>20 min</td><td><strong>Service account</strong> — APIs, account, JSON key (the slow part)</td></tr>
+    <tr><td>3</td><td>10 min</td><td><strong>Sheet + share</strong> — header row, share with the robot, Sheet ID</td></tr>
+    <tr><td>—</td><td>5 min</td><td><strong>Break</strong></td></tr>
+    <tr><td>4</td><td>15 min</td><td><strong>The tool</strong> — <code>save_booking</code>, append a row</td></tr>
+    <tr><td>5</td><td>15 min</td><td><strong>Wire + prompt</strong> — attach tool, teach when to book</td></tr>
+    <tr><td>6</td><td>13 min</td><td><strong>Test &amp; debug</strong> — multi-turn booking; the 403 lesson</td></tr>
+    <tr><td>7</td><td>10 min</td><td><strong>Wrap-up</strong> — full capstone recap; what to ship next</td></tr>
+  </tbody>
+</table>
+
+<div class="section-heading"><h2>The <em>script</em>, segment by segment</h2><span class="section-tag">8 segments</span></div>
+
+<!-- SEG 0 -->
+<div class="task">
+  <div class="task-header"><div class="task-num">0</div><div class="task-title-block"><div class="task-title">Recap &amp; <em>hook</em></div><div class="task-goal">Surface the missing capability</div></div><div class="task-meta"><div class="task-time">10 min</div></div></div>
+  <div class="task-body">
+    <div class="callout demo"><div class="callout-label">Demo</div><p>Ask the Session-3 bot "I'd like to book an appointment." It will chat helpfully… then do nothing — no record exists. Point that out.</p></div>
+    <div class="callout say"><div class="callout-label">Say this</div><p>"Our bot can answer anything about the shop. But when a customer wants to BOOK, the conversation just… evaporates. Today we give it hands: it'll write the booking into a real spreadsheet you can open and act on."</p></div>
+    <div class="callout ask"><div class="callout-label">Ask the class</div><p>"So far every tool only READ data. What's new and a bit scary about a tool that WRITES?" (Target: it changes the real world — needs care &amp; correct data.)</p></div>
+  </div>
+</div>
+
+<!-- SEG 1 -->
+<div class="task">
+  <div class="task-header"><div class="task-num">1</div><div class="task-title-block"><div class="task-title">Concept: <em>write tools</em> &amp; auth</div><div class="task-goal">Service accounts in plain words</div></div><div class="task-meta"><div class="task-time">12 min</div></div></div>
+  <div class="task-body">
+    <div class="callout hint"><div class="callout-label">Analogy — the robot employee with a key card</div><p>A <strong>service account</strong> is a robot employee with its own email. Its JSON key is the robot's key card. But a key card opens nothing until you <strong>share</strong> a specific room (sheet) with that robot. Share the sheet → the robot can write in it.</p></div>
+    <div class="callout say"><div class="callout-label">Say this — read vs write</div><p>"FAQ was a READ tool — look something up. Booking is a WRITE tool — it changes data. Same idea (a function the agent calls), bigger responsibility: we must collect the right info first."</p></div>
+    <div class="callout think"><div class="callout-label">Draw the chain</div></div>
+    <div class="flow">
+      <div class="flow-step"><div class="fs-num">AUTH</div><div class="fs-name">Service acct</div><div class="fs-desc">JSON key → log in</div></div>
+      <div class="flow-step"><div class="fs-num">ACCESS</div><div class="fs-name">Share sheet</div><div class="fs-desc">grant robot Editor</div></div>
+      <div class="flow-step"><div class="fs-num">TOOL</div><div class="fs-name">save_booking</div><div class="fs-desc">agent calls with details</div></div>
+      <div class="flow-step"><div class="fs-num">WRITE</div><div class="fs-name">append_row</div><div class="fs-desc">new line in the sheet</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SEG 2 -->
+<div class="task">
+  <div class="task-header"><div class="task-num">2</div><div class="task-title-block"><div class="task-title">Service <em>account</em></div><div class="task-goal">The slow Google Cloud setup</div></div><div class="task-meta"><div class="task-time">20 min</div></div></div>
+  <div class="task-body">
+    <div class="callout demo"><div class="callout-label">Demo — go slow, screen by screen</div><p>On the projector: create project → enable Sheets API + Drive API → create service account → download JSON key → save to <code>credentials/service-account.json</code>. Students mirror each click (guide Step 01).</p></div>
+    <div class="callout warning"><div class="callout-label">Watch for</div><ul><li><strong>Both</strong> APIs must be enabled — students forget Drive API.</li><li>The JSON downloads to <em>Downloads</em>; they must move + rename it to <code>credentials/service-account.json</code>.</li><li>It's a secret — add <code>credentials/</code> to <code>.gitignore</code>. Say it out loud.</li><li>Have them copy the service-account <strong>email</strong> now; Segment 3 needs it.</li></ul></div>
+    <div class="callout demo"><div class="callout-label">Checkpoint</div><p>Everyone can print <code>client_email</code> from their JSON. Pair anyone stuck — this is the hardest setup of the course.</p></div>
+  </div>
+</div>
+
+<!-- SEG 3 -->
+<div class="task">
+  <div class="task-header"><div class="task-num">3</div><div class="task-title-block"><div class="task-title">Sheet + <em>share</em></div><div class="task-goal">The step everyone forgets</div></div><div class="task-meta"><div class="task-time">10 min</div></div></div>
+  <div class="task-body">
+    <div class="callout demo"><div class="callout-label">Demo</div><p>Create the sheet, add the header row, <strong>Share → paste the service-account email → Editor</strong>, copy the Sheet ID into <code>.env</code>. Run the verify one-liner that opens the sheet.</p></div>
+    <div class="callout warning"><div class="callout-label">Watch for — the 403 trap (call it out NOW)</div><p>"If you skip sharing the sheet with the robot's email, you'll get a 403 later and won't know why. Do it now: Share → that long <code>...iam.gserviceaccount.com</code> email → Editor."</p></div>
+    <div class="callout ask"><div class="callout-label">Ask the class</div><p>"Why doesn't having the JSON key let the robot open ANY of my sheets?" (Answer: the key only proves identity; each sheet must be shared — least privilege.)</p></div>
+    <p style="margin-top:14px;"><strong>Take the 5-minute break here.</strong></p>
+  </div>
+</div>
+
+<!-- SEG 4 -->
+<div class="task">
+  <div class="task-header"><div class="task-num">4</div><div class="task-title-block"><div class="task-title">The <em>tool</em></div><div class="task-goal">save_booking appends a row</div></div><div class="task-meta"><div class="task-time">15 min</div></div></div>
+  <div class="task-body">
+    <div class="callout demo"><div class="callout-label">Demo</div><p>Write <code>app/tools/sheets.py</code> (guide Step 03): connect once at import, then a <code>@tool save_booking(name, phone, service, preferred_time, notes="")</code> that appends a row. Test with <code>.invoke()</code> and watch a row appear live in the sheet.</p></div>
+    <div class="callout say"><div class="callout-label">Say this — column order &amp; the docstring</div><p>"The list in append_row must line up with your header columns. And the docstring's 'call this ONLY after you have name, phone, service, time' is what stops the agent from saving half-empty bookings."</p></div>
+    <div class="callout ask"><div class="callout-label">Ask the class</div><p>"Why return a confirmation string from the tool if the customer never sees it?" (Answer: it's feedback for the AGENT to know it succeeded and continue the conversation.)</p></div>
+  </div>
+</div>
+
+<!-- SEG 5 -->
+<div class="task">
+  <div class="task-header"><div class="task-num">5</div><div class="task-title-block"><div class="task-title">Wire + <em>prompt</em></div><div class="task-goal">Two tools; teach when to book</div></div><div class="task-meta"><div class="task-time">15 min</div></div></div>
+  <div class="task-body">
+    <div class="callout demo"><div class="callout-label">Demo</div><p>In <code>agent.py</code>: <code>tools=[search_faq, save_booking]</code>. In <code>prompts.py</code>: add the "Taking a booking" block — collect name/phone/service/time, save only when complete, confirm warmly, never mention saving.</p></div>
+    <div class="callout say"><div class="callout-label">Say this — the agent now chooses</div><p>"With two tools, the agent decides which to use: a price question → FAQ; a booking → collect details then save. We don't write that logic — the prompt + docstrings guide it."</p></div>
+    <div class="callout warning"><div class="callout-label">Watch for</div><ul><li>Bot saving with blank fields → strengthen "only once you have all four."</li><li>Bot telling the customer "I saved it to a spreadsheet" → add "never mention saving."</li><li>Remind: the <code>.text</code> fix from Session 3 still applies for sending replies.</li></ul></div>
+  </div>
+</div>
+
+<!-- SEG 6 -->
+<div class="task">
+  <div class="task-header"><div class="task-num">6</div><div class="task-title-block"><div class="task-title">Test, break, <em>debug</em></div><div class="task-goal">Multi-turn booking; the 403 lesson</div></div><div class="task-meta"><div class="task-time">13 min</div></div></div>
+  <div class="task-body">
+    <div class="callout demo"><div class="callout-label">Demo — the full flow</div><p>Via <code>test_locally.py</code>, start with a vague "I want to book." Watch the bot gather details across turns, then a row appears in the sheet. Then book live on Messenger.</p></div>
+    <figure class="shot">
+      <div class="shot-chrome"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="shot-url">collect → save → confirm</span></div>
+      <div class="shot-body"><div class="chat">
+        <div class="bubble user"><span class="who">Customer</span>I want to book a bath for my dog</div>
+        <div class="bubble bot"><span class="who">Bot</span>Happy to help! Your name, phone, dog's size, and a preferred day/time?</div>
+        <div class="bubble user"><span class="who">Customer</span>Dara, 077123456, large, Saturday 10am</div>
+        <div class="bubble bot"><span class="who">Bot</span>All set, Dara! Our team will reach out to confirm Saturday 10am. 🐾</div>
+      </div></div>
+      <figcaption><b>The payoff</b> — a row lands in the sheet, and the customer never sees the machinery.</figcaption>
+    </figure>
+    <div class="callout demo"><div class="callout-label">Demo — break it on purpose</div><p>Un-share the sheet (or use a fresh unshared one) and try to book → <code>403</code>. Re-share → works. This cements the most common real-world Sheets error.</p></div>
+    <div class="callout ask"><div class="callout-label">Ask the class</div><p>"The bot saved a booking but the team needs to confirm it. Why don't we let the bot promise a confirmed slot?" (Answer: it can't see the real calendar; it only records a request.)</p></div>
+  </div>
+</div>
+
+<!-- SEG 7 -->
+<div class="task">
+  <div class="task-header"><div class="task-num">7</div><div class="task-title-block"><div class="task-title">Wrap-up + <em>ship</em></div><div class="task-goal">Celebrate; point to production</div></div><div class="task-meta"><div class="task-time">10 min</div></div></div>
+  <div class="task-body">
+    <div class="callout say"><div class="callout-label">Say this — the whole journey</div><p>"Four sessions: it learned to SPEAK (webhook), THINK (agent + memory), KNOW (RAG), and now ACT (Sheets). That's a complete AI assistant — the same architecture behind real products."</p></div>
+    <div class="callout think"><div class="callout-label">What 'real' would add</div><p>Briefly preview production concerns: a database instead of in-RAM memory, webhook signature verification, going Live via Meta App Review, monitoring, and rate-limit handling. Out of scope here, but name them so students know the road ahead.</p></div>
+    <div class="callout ask"><div class="callout-label">Exit ticket</div><p>"Name the four capabilities in order, and which tool/file delivers each." Collect on the way out — it's the whole-course recall.</p></div>
+    <div class="callout warning"><div class="callout-label">Final assignment</div><ul><li>Customize FAQ + booking for their own business; demo a full booking end-to-end on Messenger.</li><li>Write a short README: how to run, where the keys live, how to refresh the FB token.</li></ul></div>
+  </div>
+</div>
+
+<div class="ornament">· · ·</div>
+
+<div class="section-heading"><h2>Error <em>cheat sheet</em></h2><span class="section-tag">keep this open</span></div>
+<table class="dataset-table">
+  <thead><tr><th>Seg</th><th>Error</th><th>One-line fix</th></tr></thead>
+  <tbody>
+    <tr><td>3/6</td><td>403 PermissionError</td><td>Share the sheet with the service-account email (Editor)</td></tr>
+    <tr><td>2</td><td>API has not been used / disabled</td><td>Enable Google Sheets API + Drive API</td></tr>
+    <tr><td>4</td><td>FileNotFoundError service-account.json</td><td>Place JSON at <code>credentials/service-account.json</code></td></tr>
+    <tr><td>3</td><td>SpreadsheetNotFound</td><td>Fix <code>GOOGLE_SHEETS_ID</code> (between /d/ and /edit)</td></tr>
+    <tr><td>5</td><td>Saves with blank fields</td><td>Prompt: only save once all four are collected</td></tr>
+    <tr><td>5</td><td>Leaks "saved to a sheet"</td><td>Prompt: never mention tools/saving</td></tr>
+  </tbody>
+</table>
+
+<div class="submission">
+  <div class="corner">End of course</div>
+  <h2>Everyone leaves with <em>a working bot</em></h2>
+  <p style="color: var(--ink-soft); margin-bottom: 12px;">Don't end until each student passes:</p>
+  <ul class="checklist">
+    <li><strong>Sheet opens</strong> via the service account (verify one-liner)</li>
+    <li><strong>save_booking</strong> appends a row through <code>.invoke()</code></li>
+    <li><strong>Multi-turn booking</strong> — bot gathers details, then a row appears</li>
+    <li><strong>FAQ still works</strong> — both tools coexist</li>
+    <li><strong>Concept check</strong> — student explains service account + sheet sharing</li>
+    <li><strong>Speak → Think → Know → Act</strong> — the full capstone, live 🎉</li>
+  </ul>
+</div>
+
+<footer>
+  <span>Session 4 · Teaching Script</span>
+  <span>STEP IT Academy · AI Module 8</span>
+</footer>
+
+</div>
+</body>
+</html>
