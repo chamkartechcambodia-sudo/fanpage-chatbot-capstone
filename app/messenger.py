@@ -32,6 +32,12 @@ async def send_message(recipient_id: str, text: str) -> None:
             response = await client.post(GRAPH_API_URL, params=params, json=payload)
             response.raise_for_status()
             logger.info("Sent reply to %s", recipient_id)
+    except httpx.HTTPStatusError as error:
+        # Facebook's real reason lives in the response body — surface it for debugging.
+        logger.error(
+            "Failed to send message to %s: %s | Graph API said: %s",
+            recipient_id, error, error.response.text,
+        )
     except httpx.HTTPError as error:
-        # Log loudly but don't crash the webhook — one failed send must not kill the bot.
+        # Network-level failure (timeout, DNS, etc.) — no response body to show.
         logger.error("Failed to send message to %s: %s", recipient_id, error)

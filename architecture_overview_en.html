@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture Overview — Fanpage Chatbot Capstone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F4F1EA;
+  --bg-grid: #E8E3D6;
+  --paper: #FFFEFC;
+  --paper-soft: #FBF9F4;
+  --ink: #161A23;
+  --ink-soft: #4A4F5C;
+  --ink-faint: #8B8E97;
+  --rule: #D9D2BF;
+  --rule-soft: #E8E1CC;
+  --navy: #1E3A5F;
+  --navy-soft: #2C5282;
+  --coral: #DD5A3B;
+  --coral-soft: #E87A5F;
+  --amber: #B8842C;
+  --moss: #4A7C59;
+  --plum: #6B2D5C;
+  --plum-soft: #8B4577;
+  --code-bg: #EFEADD;
+  --shadow: 0 1px 0 rgba(30,58,95,0.05), 0 4px 12px rgba(30,58,95,0.06);
+  --shadow-lift: 0 4px 0 rgba(30,58,95,0.06), 0 10px 28px rgba(30,58,95,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  background-image:
+    linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+  color: var(--ink);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container { max-width: 900px; margin: 0 auto; padding: 56px 32px 100px; }
+
+/* ============ BRIEF ============ */
+.brief {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 48px 52px 44px;
+  position: relative;
+  margin-bottom: 48px;
+  box-shadow: var(--shadow-lift);
+  overflow: hidden;
+}
+.brief::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 6px; height: 100%;
+  background: linear-gradient(to bottom, var(--navy), var(--coral), var(--plum));
+}
+.brief::after {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 240px; height: 240px;
+  background: radial-gradient(circle, rgba(30,58,95,0.12), transparent 70%);
+  pointer-events: none;
+}
+.tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; position: relative; }
+.tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 2px; font-weight: 600;
+}
+.tag.course { background: var(--navy); color: var(--paper); }
+.tag.level  { background: var(--coral); color: var(--paper); }
+.tag.deadline { background: var(--paper); color: var(--ink); border: 1px solid var(--ink); }
+
+h1.project-title {
+  font-family: 'Fraunces', serif; font-weight: 500; font-size: 3rem;
+  line-height: 1.05; letter-spacing: -0.028em; color: var(--ink);
+  margin-bottom: 6px; position: relative;
+}
+h1.project-title em { font-style: italic; color: var(--navy); font-weight: 500; }
+.project-sub {
+  font-family: 'Fraunces', serif; font-style: italic; font-size: 1.2rem;
+  color: var(--ink-soft); font-weight: 400; margin-bottom: 28px; position: relative;
+}
+.scenario {
+  background: var(--paper-soft); border-left: 3px solid var(--navy);
+  padding: 20px 24px; margin: 0; position: relative; font-size: 0.98rem;
+}
+.scenario-label {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--navy); font-weight: 700; margin-bottom: 10px;
+}
+.scenario p { margin-bottom: 10px; color: var(--ink-soft); }
+.scenario p:last-child { margin-bottom: 0; }
+.scenario strong { color: var(--ink); font-weight: 600; }
+
+/* ============ INFO STRIP ============ */
+.info-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--rule); border-radius: 4px; background: var(--paper);
+  margin-bottom: 48px; overflow: hidden;
+}
+.info-cell { padding: 18px 22px; border-right: 1px solid var(--rule-soft); }
+.info-cell:last-child { border-right: none; }
+.info-label {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--ink-faint); margin-bottom: 6px; font-weight: 600;
+}
+.info-value { font-family: 'Fraunces', serif; font-size: 1.05rem; font-weight: 500; color: var(--ink); line-height: 1.2; }
+.info-value small { font-family: 'DM Sans', sans-serif; font-size: 0.78rem; color: var(--ink-soft); font-weight: 400; display: block; margin-top: 2px; }
+
+/* ============ SECTION DIVIDER ============ */
+.section-heading {
+  display: flex; align-items: baseline; gap: 14px;
+  margin: 48px 0 24px; padding-bottom: 12px; border-bottom: 2px solid var(--ink);
+}
+.section-heading h2 { font-family: 'Fraunces', serif; font-size: 1.8rem; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+.section-heading h2 em { font-style: italic; color: var(--navy); font-weight: 500; }
+.section-heading .section-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--ink-faint); letter-spacing: 0.1em; margin-left: auto; }
+
+.lead { color: var(--ink-soft); margin-bottom: 16px; }
+.lead strong { color: var(--ink); }
+
+/* ============ LEGEND ============ */
+.legend { display: flex; gap: 18px; flex-wrap: wrap; margin: 0 0 18px; font-size: 0.82rem; color: var(--ink-soft); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--rule); flex-shrink: 0; }
+.swatch.exist { background: var(--paper-soft); border-color: var(--rule); }
+.swatch.s2 { background: #ECF3EE; border-color: #B9D2C2; }
+.swatch.new { background: #FAEEEA; border-color: #E8C5B5; }
+
+/* ============ ARCHITECTURE DIAGRAM ============ */
+.arch { display: flex; flex-direction: column; align-items: stretch; margin: 18px 0 8px; }
+.band {
+  border: 1px solid var(--rule); border-radius: 8px; background: var(--paper);
+  padding: 26px 18px 18px; position: relative; box-shadow: var(--shadow);
+}
+.band.app { border-color: var(--moss); border-width: 1.5px; }
+.band.data { border-color: var(--plum); }
+.band.ext { background: var(--paper-soft); }
+.band-label {
+  position: absolute; top: -11px; left: 18px;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.14em;
+  text-transform: uppercase; font-weight: 700; padding: 3px 12px; border-radius: 3px;
+  background: var(--ink); color: var(--paper);
+}
+.band.app .band-label { background: var(--moss); }
+.band.data .band-label { background: var(--plum); }
+.row { display: flex; gap: 12px; justify-content: center; align-items: stretch; flex-wrap: wrap; }
+.node {
+  flex: 1; min-width: 150px; max-width: 250px;
+  border: 1px solid var(--rule); border-radius: 6px; background: var(--paper-soft);
+  padding: 12px 14px; text-align: center;
+}
+.node .ntag { font-family: 'JetBrains Mono', monospace; font-size: 0.56rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); font-weight: 700; }
+.node .nt { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1rem; color: var(--ink); margin: 3px 0 2px; }
+.node .nt code { background: transparent; color: var(--navy); padding: 0; font-size: 0.92em; }
+.node .ns { font-size: 0.76rem; color: var(--ink-soft); line-height: 1.35; }
+.node.s2 { background: #ECF3EE; border-color: #B9D2C2; }
+.node.new { background: #FAEEEA; border-color: #E8C5B5; }
+.node.new .ntag { color: var(--coral); }
+.node.accent { background: var(--navy); border-color: var(--navy); }
+.node.accent .nt, .node.accent .ns { color: #fff; }
+.node.accent .nt code { color: #cfe0f2; }
+.node.accent .ntag { color: #9db8d4; }
+
+.sub-cap { text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); margin: 14px 0 8px; }
+
+.v-arrow { text-align: center; color: var(--coral); font-size: 1.5rem; line-height: 1; margin: 8px 0; }
+.v-arrow small { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; color: var(--ink-faint); letter-spacing: 0.04em; text-transform: none; margin-top: 1px; }
+.v-arrow.two { display: flex; justify-content: center; gap: 60px; }
+.v-arrow.two span { display: inline-block; }
+
+/* ============ PIPELINE ============ */
+.pipe { display: flex; align-items: stretch; gap: 6px; flex-wrap: wrap; margin: 12px 0 6px; }
+.pstep {
+  flex: 1; min-width: 120px; border: 1px solid var(--rule); border-radius: 6px;
+  background: var(--paper); padding: 12px 14px; text-align: center;
+}
+.pstep .pn { font-family: 'JetBrains Mono', monospace; font-size: 0.56rem; letter-spacing: 0.12em; color: var(--plum); font-weight: 700; text-transform: uppercase; }
+.pstep .pt { font-family: 'Fraunces', serif; font-weight: 600; font-size: 0.95rem; color: var(--ink); margin: 3px 0; }
+.pstep .ps { font-size: 0.74rem; color: var(--ink-soft); line-height: 1.35; }
+.parrow { display: flex; align-items: center; color: var(--ink-faint); font-size: 1.2rem; }
+.pipe-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; padding: 3px 10px; border-radius: 3px; display: inline-block; margin-bottom: 4px; }
+.pipe-tag.a { background: #EAF1F8; color: var(--navy-soft); border: 1px solid #BFD2E6; }
+.pipe-tag.b { background: #FAEEEA; color: var(--coral); border: 1px solid #E8C5B5; }
+
+/* ============ TABLE ============ */
+.dataset-table { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; margin: 16px 0 32px; }
+.dataset-table th { text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper); background: var(--ink); padding: 12px 16px; font-weight: 600; }
+.dataset-table td { padding: 12px 16px; border-bottom: 1px solid var(--rule-soft); vertical-align: top; font-size: 0.92rem; color: var(--ink-soft); }
+.dataset-table tr:last-child td { border-bottom: none; }
+.dataset-table td:first-child { font-weight: 600; color: var(--coral); width: 26%; }
+.dataset-table code { font-size: 0.82em; }
+
+/* ============ CALLOUTS ============ */
+.callout { margin: 14px 0; padding: 14px 18px; border-radius: 3px; border: 1px solid; font-size: 0.93rem; }
+.callout-label { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.callout p { margin-bottom: 6px; color: var(--ink-soft); }
+.callout p:last-child { margin-bottom: 0; }
+.callout strong { color: var(--ink); }
+.callout.hint { background: #FFF7E8; border-color: #F0E0B0; }
+.callout.hint .callout-label { color: var(--amber); }
+.callout.hint .callout-label::before { content: '💡'; }
+.callout.think { background: #EDF1F7; border-color: #C2CFE0; }
+.callout.think .callout-label { color: var(--navy); }
+.callout.think .callout-label::before { content: '?'; font-weight: 900; font-family: 'Fraunces', serif; }
+
+/* ============ ROADMAP ============ */
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 8px; }
+.flow-step { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 16px; position: relative; }
+.flow-step.done { border-color: #B9D2C2; }
+.flow-step.now { border-color: var(--coral); border-width: 1.5px; box-shadow: var(--shadow-lift); }
+.flow-step .fs-badge { font-family: 'JetBrains Mono', monospace; font-size: 0.56rem; letter-spacing: 0.1em; font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: 10px; display: inline-block; margin-bottom: 8px; }
+.flow-step.done .fs-badge { background: #ECF3EE; color: var(--moss); }
+.flow-step.now .fs-badge { background: #FAEEEA; color: var(--coral); }
+.flow-step.todo .fs-badge { background: var(--code-bg); color: var(--ink-faint); }
+.flow-step .fs-num { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--plum); font-weight: 700; letter-spacing: 0.12em; }
+.flow-step .fs-name { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.05rem; color: var(--ink); margin: 2px 0 4px; }
+.flow-step .fs-desc { font-size: 0.8rem; color: var(--ink-soft); line-height: 1.4; }
+
+/* ============ FOOTER ============ */
+footer { margin-top: 60px; padding-top: 30px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--ink-faint); letter-spacing: 0.05em; }
+.ornament { text-align: center; margin: 36px 0; color: var(--rule); font-family: 'Fraunces', serif; letter-spacing: 0.6em; font-size: 0.9rem; }
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 720px) {
+  .container { padding: 32px 18px 60px; }
+  .brief { padding: 32px 24px; }
+  h1.project-title { font-size: 2rem; }
+  .info-strip { grid-template-columns: 1fr 1fr; }
+  .info-cell:nth-child(1), .info-cell:nth-child(2) { border-bottom: 1px solid var(--rule-soft); }
+  .info-cell:nth-child(2) { border-right: none; }
+  .flow { grid-template-columns: 1fr 1fr; }
+  .row { flex-direction: column; align-items: stretch; }
+  .node { max-width: none; }
+  .v-arrow.two { gap: 0; flex-direction: column; }
+}
+@media print {
+  body { background: white; }
+  .container { max-width: 100%; padding: 20px; }
+  .band, .brief, .dataset-table { box-shadow: none; page-break-inside: avoid; }
+  .brief::after { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- ============ BRIEF ============ -->
+<div class="brief">
+  <div class="tag-row">
+    <span class="tag course">Capstone · Architecture</span>
+    <span class="tag level">Big Picture</span>
+    <span class="tag deadline">reference</span>
+  </div>
+
+  <h1 class="project-title">How the Whole<br><em>Bot</em> Fits Together</h1>
+  <p class="project-sub">One page to keep nearby — the system map, the two data flows, why we use a vector database, and where each session adds its piece.</p>
+
+  <div class="scenario">
+    <div class="scenario-label">The one-line story</div>
+    <p>A customer messages your fanpage → Facebook forwards it to your <strong>FastAPI app</strong> → an <strong>LLM agent</strong> answers, using its <strong>memory</strong> of the chat and a <strong>FAQ lookup</strong> in a vector database for real facts → the reply goes back through Facebook. Each session bolts on one capability: <strong>speak → think → know → act</strong>.</p>
+  </div>
+</div>
+
+<!-- ============ INFO STRIP ============ -->
+<div class="info-strip">
+  <div class="info-cell"><div class="info-label">Sessions</div><div class="info-value">4<small>1 capability each</small></div></div>
+  <div class="info-cell"><div class="info-label">Stack</div><div class="info-value">FastAPI<small>LangChain · Gemini</small></div></div>
+  <div class="info-cell"><div class="info-label">Pattern</div><div class="info-value">RAG<small>retrieve → generate</small></div></div>
+  <div class="info-cell"><div class="info-label">Status</div><div class="info-value">Complete<small>all 4 capabilities</small></div></div>
+</div>
+
+<!-- ============ SYSTEM MAP ============ -->
+<div class="section-heading">
+  <h2>The <em>system map</em></h2>
+  <span class="section-tag">runtime</span>
+</div>
+
+<p class="lead">Everything inside the green band is <strong>your Python code</strong>. Everything else is an external service you talk to over the network.</p>
+
+<div class="legend">
+  <span><span class="swatch exist"></span> Session 1 (echo plumbing)</span>
+  <span><span class="swatch s2"></span> Session 2 (brain)</span>
+  <span><span class="swatch new"></span> Sessions 3-4 (knowledge + action · new)</span>
+</div>
+
+<div class="arch">
+  <!-- External -->
+  <div class="band ext">
+    <span class="band-label">External</span>
+    <div class="row">
+      <div class="node accent">
+        <div class="ntag">Customer</div>
+        <div class="nt">Messenger chat</div>
+        <div class="ns">types a question on your fanpage</div>
+      </div>
+      <div class="node accent">
+        <div class="ntag">Meta</div>
+        <div class="nt">Facebook</div>
+        <div class="ns">forwards messages &amp; delivers replies</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="v-arrow">▼<small>webhook POST  /  send reply</small></div>
+
+  <!-- Your app -->
+  <div class="band app">
+    <span class="band-label">FastAPI app — your code</span>
+    <div class="row">
+      <div class="node">
+        <div class="ntag">Session 1</div>
+        <div class="nt"><code>webhook.py</code></div>
+        <div class="ns">receives events, extracts (sender_id, text)</div>
+      </div>
+      <div class="node s2">
+        <div class="ntag">Session 2</div>
+        <div class="nt"><code>agent.py</code></div>
+        <div class="ns">reply() — the bot's reasoning core</div>
+      </div>
+      <div class="node">
+        <div class="ntag">Session 1</div>
+        <div class="nt"><code>messenger.py</code></div>
+        <div class="ns">sends the reply via Graph API</div>
+      </div>
+    </div>
+
+    <div class="sub-cap">— agent.py combines these —</div>
+    <div class="row">
+      <div class="node s2">
+        <div class="ntag">Session 2</div>
+        <div class="nt"><code>memory.py</code></div>
+        <div class="ns">past turns, per customer</div>
+      </div>
+      <div class="node s2">
+        <div class="ntag">Session 2</div>
+        <div class="nt"><code>prompts.py</code></div>
+        <div class="ns">personality + rules</div>
+      </div>
+      <div class="node s2">
+        <div class="ntag">Session 2</div>
+        <div class="nt">Gemini LLM</div>
+        <div class="ns">2.5-flash, writes the answer</div>
+      </div>
+      <div class="node new">
+        <div class="ntag">Session 3 · new</div>
+        <div class="nt"><code>search_faq</code> tool</div>
+        <div class="ns">looks up real facts</div>
+      </div>
+      <div class="node new">
+        <div class="ntag">Session 4 · new</div>
+        <div class="nt"><code>save_booking</code> tool</div>
+        <div class="ns">writes a booking row</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="v-arrow">▼<small>look up facts (Pinecone) · save bookings (Sheets) — only when needed</small></div>
+
+  <!-- Data -->
+  <div class="band data">
+    <span class="band-label">Data stores — external</span>
+    <div class="row">
+      <div class="node new">
+        <div class="ntag">Session 3 · read</div>
+        <div class="nt">Pinecone</div>
+        <div class="ns">vector DB · index "fanpage-faqs" → returns the top-3 matching Q&amp;A</div>
+      </div>
+      <div class="node new">
+        <div class="ntag">Session 4 · write</div>
+        <div class="nt">Google Sheets</div>
+        <div class="ns">bookings sheet → save_booking appends a row</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TWO FLOWS ============ -->
+<div class="section-heading">
+  <h2>Two <em>data flows</em></h2>
+  <span class="section-tag">don't mix these up</span>
+</div>
+
+<p class="lead">Session 3 has two separate flows that run at <strong>different times</strong>. This is the most common point of confusion.</p>
+
+<span class="pipe-tag a">Flow A · prep · run once, offline</span>
+<div class="pipe">
+  <div class="pstep"><div class="pn">source</div><div class="pt">data/faqs.csv</div><div class="ps">your Q&amp;A (question, answer)</div></div>
+  <div class="parrow">→</div>
+  <div class="pstep"><div class="pn">script</div><div class="pt">upload_faqs.py</div><div class="ps">embed each row · 768-dim</div></div>
+  <div class="parrow">→</div>
+  <div class="pstep"><div class="pn">store</div><div class="pt">Pinecone</div><div class="ps">upsert vectors into the index</div></div>
+</div>
+<p class="lead" style="font-size:0.88rem;">You load the shop's knowledge into Pinecone <strong>once</strong>, before running the bot (and again whenever the FAQ changes).</p>
+
+<span class="pipe-tag b" style="margin-top:18px;">Flow B · live · every customer message</span>
+<div class="pipe">
+  <div class="pstep"><div class="pn">in</div><div class="pt">question</div><div class="ps">"how much to bathe a dog?"</div></div>
+  <div class="parrow">→</div>
+  <div class="pstep"><div class="pn">embed</div><div class="pt">vector</div><div class="ps">same model, 768-dim</div></div>
+  <div class="parrow">→</div>
+  <div class="pstep"><div class="pn">search</div><div class="pt">Pinecone</div><div class="ps">top-3 nearest Q&amp;A</div></div>
+  <div class="parrow">→</div>
+  <div class="pstep"><div class="pn">out</div><div class="pt">LLM answers</div><div class="ps">grounded in real data</div></div>
+</div>
+
+<div class="callout think">
+  <div class="callout-label">This pattern has a name — RAG</div>
+  <p><strong>Retrieval-Augmented Generation</strong>: first <em>retrieve</em> the relevant facts from your data, then let the LLM <em>generate</em> the wording. The model stops inventing prices and hours because it's now answering from your actual FAQ.</p>
+</div>
+
+<!-- ============ WHY VECTOR DB ============ -->
+<div class="section-heading">
+  <h2>Why a <em>vector database?</em></h2>
+  <span class="section-tag">design choice</span>
+</div>
+
+<table class="dataset-table">
+  <thead><tr><th>Approach</th><th>What happens</th><th>Verdict</th></tr></thead>
+  <tbody>
+    <tr><td>Stuff all FAQ into the prompt</td><td>Every message carries the whole FAQ; slow, costly, breaks with many entries</td><td>Doesn't scale</td></tr>
+    <tr><td>Keyword search</td><td>Misses paraphrases — "puppy wash" won't match "dog bathing"</td><td>Too brittle</td></tr>
+    <tr><td>Vector search (Pinecone)</td><td>Embeddings put similar <em>meanings</em> close together; fetch only the 3 most relevant Q&amp;A</td><td>Fast &amp; accurate</td></tr>
+  </tbody>
+</table>
+
+<div class="callout hint">
+  <div class="callout-label">Embedding dimension must match</div>
+  <p>Gemini's <code>text-embedding-004</code> outputs <strong>768</strong> numbers per text. The Pinecone index must be created with <strong>dimension 768</strong> (metric: cosine). Use the <strong>same</strong> embedding model for upload (Flow A) and query (Flow B) — a mismatch causes silent, garbage retrieval.</p>
+</div>
+
+<!-- ============ WHAT SESSION 3 ADDS ============ -->
+<div class="section-heading">
+  <h2>What Session 3 <em>adds</em></h2>
+  <span class="section-tag">files</span>
+</div>
+
+<table class="dataset-table">
+  <thead><tr><th>File</th><th>Role</th><th>Flow</th></tr></thead>
+  <tbody>
+    <tr><td>data/faqs.csv</td><td>Your shop's Q&amp;A dataset (<code>question, answer</code>)</td><td>A</td></tr>
+    <tr><td>scripts/upload_faqs.py</td><td>Embed + upsert the CSV into Pinecone (run once)</td><td>A</td></tr>
+    <tr><td>app/tools/faq_search.py</td><td><code>@tool search_faq(query)</code> — the agent calls this to look things up</td><td>B</td></tr>
+    <tr><td>app/agent.py <em>(edit)</em></td><td><code>tools=[search_faq]</code> + tell the prompt to use it</td><td>B</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ ROADMAP ============ -->
+<div class="section-heading">
+  <h2>The <em>4-session</em> roadmap</h2>
+  <span class="section-tag">one capability each</span>
+</div>
+
+<p class="lead">Each session gives the bot one new ability — and the previous ones keep working underneath.</p>
+
+<div class="flow">
+  <div class="flow-step done">
+    <span class="fs-badge">✓ done</span>
+    <div class="fs-num">SESSION 1</div>
+    <div class="fs-name">Speak</div>
+    <div class="fs-desc">Webhook + Messenger plumbing. The echo bot.</div>
+  </div>
+  <div class="flow-step done">
+    <span class="fs-badge">✓ done</span>
+    <div class="fs-num">SESSION 2</div>
+    <div class="fs-name">Think</div>
+    <div class="fs-desc">LangChain agent + memory + prompt on Gemini.</div>
+  </div>
+  <div class="flow-step done">
+    <span class="fs-badge">✓ done</span>
+    <div class="fs-num">SESSION 3</div>
+    <div class="fs-name">Know</div>
+    <div class="fs-desc">FAQ tool + Pinecone (RAG). Real answers, no bluffing.</div>
+  </div>
+  <div class="flow-step done">
+    <span class="fs-badge">✓ done</span>
+    <div class="fs-num">SESSION 4</div>
+    <div class="fs-name">Act</div>
+    <div class="fs-desc">Google Sheets tool — save customers / bookings.</div>
+  </div>
+</div>
+
+<div class="ornament">· · ·</div>
+
+<div class="callout hint">
+  <div class="callout-label">The full doc set</div>
+  <p>Student guides: <code>session1_setup_guide_en.html</code> · <code>session2_agent_guide_en.html</code> · <code>session3_rag_guide_en.html</code> · <code>session4_sheets_guide_en.html</code>. Teaching scripts: <code>session2/3/4_teaching_script_en.html</code>. Deep detail per file: <code>docs/ARCHITECTURE.md</code>.</p>
+</div>
+
+<footer>
+  <span>Architecture Overview</span>
+  <span>STEP IT Academy · AI Module 8</span>
+</footer>
+
+</div>
+
+</body>
+</html>
