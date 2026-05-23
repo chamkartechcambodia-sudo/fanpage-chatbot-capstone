@@ -1,0 +1,21 @@
+# ==== SECRETS — never commit ====
+.env
+.env.*
+!.env.example
+credentials/
+*service-account*.json
+
+# ==== Python ====
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# ==== OS / editor ====
+.DS_Store
+Thumbs.db
+
+# ==== Misc ====
+*.log
