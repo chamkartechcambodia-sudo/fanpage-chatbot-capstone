@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 2 · Teaching Script — Give Your Bot a Brain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F4F1EA;
+  --bg-grid: #E8E3D6;
+  --paper: #FFFEFC;
+  --paper-soft: #FBF9F4;
+  --ink: #161A23;
+  --ink-soft: #4A4F5C;
+  --ink-faint: #8B8E97;
+  --rule: #D9D2BF;
+  --rule-soft: #E8E1CC;
+  --navy: #1E3A5F;
+  --navy-soft: #2C5282;
+  --coral: #DD5A3B;
+  --coral-soft: #E87A5F;
+  --amber: #B8842C;
+  --moss: #4A7C59;
+  --plum: #6B2D5C;
+  --plum-soft: #8B4577;
+  --code-bg: #EFEADD;
+  --shadow: 0 1px 0 rgba(30,58,95,0.05), 0 4px 12px rgba(30,58,95,0.06);
+  --shadow-lift: 0 4px 0 rgba(30,58,95,0.06), 0 10px 28px rgba(30,58,95,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  background-image:
+    linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+  color: var(--ink);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 56px 32px 100px;
+}
+
+/* ============ HEADER / BRIEF ============ */
+.brief {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 48px 52px 44px;
+  position: relative;
+  margin-bottom: 48px;
+  box-shadow: var(--shadow-lift);
+  overflow: hidden;
+}
+.brief::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 6px;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--plum), var(--amber));
+}
+.brief::after {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(circle, rgba(107,45,92,0.14), transparent 70%);
+  pointer-events: none;
+}
+
+.tag-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  position: relative;
+}
+.tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-weight: 600;
+}
+.tag.course { background: var(--plum); color: var(--paper); }
+.tag.level  { background: var(--amber); color: var(--paper); }
+.tag.deadline { background: var(--paper); color: var(--ink); border: 1px solid var(--ink); }
+
+h1.project-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 500;
+  font-size: 3rem;
+  line-height: 1.05;
+  letter-spacing: -0.028em;
+  color: var(--ink);
+  margin-bottom: 6px;
+  position: relative;
+}
+h1.project-title em {
+  font-style: italic;
+  color: var(--plum);
+  font-weight: 500;
+}
+.project-sub {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--ink-soft);
+  font-weight: 400;
+  margin-bottom: 28px;
+  position: relative;
+}
+
+.scenario {
+  background: var(--paper-soft);
+  border-left: 3px solid var(--plum);
+  padding: 20px 24px;
+  margin: 0 0 24px;
+  position: relative;
+  font-size: 0.98rem;
+}
+.scenario-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--plum);
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.scenario p { margin-bottom: 10px; color: var(--ink-soft); }
+.scenario p:last-child { margin-bottom: 0; }
+.scenario strong { color: var(--ink); font-weight: 600; }
+
+/* ============ INFO STRIP ============ */
+.info-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  margin-bottom: 48px;
+  overflow: hidden;
+}
+.info-cell {
+  padding: 18px 22px;
+  border-right: 1px solid var(--rule-soft);
+}
+.info-cell:last-child { border-right: none; }
+.info-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.info-value {
+  font-family: 'Fraunces', serif;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.info-value small {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  font-weight: 400;
+  display: block;
+  margin-top: 2px;
+}
+
+/* ============ SECTION DIVIDER ============ */
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 48px 0 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
+}
+.section-heading h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.8rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.section-heading h2 em { font-style: italic; color: var(--plum); font-weight: 500; }
+.section-heading .section-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.1em;
+  margin-left: auto;
+}
+
+/* ============ OBJECTIVES ============ */
+.objectives {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 24px 28px;
+  margin-bottom: 32px;
+}
+.objectives h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--plum);
+  margin-bottom: 12px;
+}
+.objectives ul {
+  list-style: none;
+}
+.objectives ul li {
+  padding: 6px 0 6px 28px;
+  position: relative;
+  color: var(--ink-soft);
+}
+.objectives ul li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  color: var(--moss);
+  font-weight: 700;
+}
+
+/* ============ TABLE ============ */
+.dataset-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 16px 0 32px;
+}
+.dataset-table th {
+  text-align: left;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--ink);
+  padding: 12px 16px;
+  font-weight: 600;
+}
+.dataset-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rule-soft);
+  vertical-align: top;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+.dataset-table tr:last-child td { border-bottom: none; }
+.dataset-table td:first-child {
+  font-weight: 600;
+  color: var(--plum);
+  width: 14%;
+  font-family: 'JetBrains Mono', monospace;
+}
+.dataset-table td:nth-child(2) { width: 16%; color: var(--ink-soft); font-family: 'JetBrains Mono', monospace; }
+
+/* ============ TASKS / SEGMENTS ============ */
+.task {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  margin-bottom: 22px;
+  position: relative;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.2s ease;
+}
+.task:hover { box-shadow: var(--shadow-lift); }
+
+.task-header {
+  padding: 22px 28px 18px;
+  border-bottom: 1px solid var(--rule-soft);
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 18px;
+  align-items: center;
+}
+.task-num {
+  width: 48px;
+  height: 48px;
+  background: var(--plum);
+  color: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fraunces', serif;
+  font-size: 1.4rem;
+  font-weight: 500;
+  border-radius: 4px;
+  font-feature-settings: "tnum";
+}
+.task-title-block .task-title {
+  font-family: 'Fraunces', serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+.task-title-block .task-title em { font-style: italic; color: var(--plum); font-weight: 500; }
+.task-goal {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+.task-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+}
+.task-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--paper);
+  background: var(--navy);
+  padding: 3px 10px;
+  border-radius: 12px;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.task-body { padding: 22px 28px 26px; }
+
+.task-body h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 18px 0 10px;
+  font-weight: 600;
+}
+.task-body h4:first-child { margin-top: 0; }
+
+.task-body p {
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+.task-body strong { color: var(--ink); font-weight: 600; }
+
+.task-body ul, .task-body ol {
+  padding-left: 24px;
+  margin: 8px 0 12px;
+}
+.task-body ul li, .task-body ol li {
+  margin-bottom: 6px;
+  color: var(--ink-soft);
+}
+
+/* ============ CALLOUTS ============ */
+.callout {
+  margin: 14px 0;
+  padding: 14px 18px;
+  border-radius: 3px;
+  border: 1px solid;
+  font-size: 0.93rem;
+}
+.callout-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.callout p { margin-bottom: 6px; color: var(--ink-soft); }
+.callout p:last-child { margin-bottom: 0; }
+.callout strong { color: var(--ink); }
+.callout ul { padding-left: 22px; margin: 4px 0; }
+.callout ul li { color: var(--ink-soft); margin-bottom: 4px; }
+
+.callout.hint { background: #FFF7E8; border-color: #F0E0B0; }
+.callout.hint .callout-label { color: var(--amber); }
+.callout.hint .callout-label::before { content: '💡'; }
+
+.callout.expected { background: #ECF3EE; border-color: #C5D9CC; }
+.callout.expected .callout-label { color: var(--moss); }
+.callout.expected .callout-label::before { content: '✓'; }
+
+.callout.warning { background: #FAEEEA; border-color: #E8C5B5; }
+.callout.warning .callout-label { color: var(--coral); }
+.callout.warning .callout-label::before { content: '⚠'; }
+
+.callout.think { background: #EDF1F7; border-color: #C2CFE0; }
+.callout.think .callout-label { color: var(--navy); }
+.callout.think .callout-label::before { content: '?'; font-weight: 900; font-family: 'Fraunces', serif; }
+
+/* teaching-specific callouts */
+.callout.say { background: #F3F0FA; border-color: #D9CEEC; }
+.callout.say .callout-label { color: var(--plum); }
+.callout.say .callout-label::before { content: '🗣'; }
+.callout.say p { font-family: 'Fraunces', serif; font-style: italic; font-size: 1rem; color: var(--ink-soft); }
+
+.callout.ask { background: #EAF1F8; border-color: #BFD2E6; }
+.callout.ask .callout-label { color: var(--navy-soft); }
+.callout.ask .callout-label::before { content: '🙋'; }
+
+.callout.demo { background: #ECF3EE; border-color: #B9D2C2; }
+.callout.demo .callout-label { color: var(--moss); }
+.callout.demo .callout-label::before { content: '▶'; }
+
+/* ============ FLOW GRID ============ */
+.flow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 12px 0 8px;
+}
+.flow-step {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 14px 16px;
+  position: relative;
+}
+.flow-step .fs-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--plum);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.flow-step .fs-name {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 0.98rem;
+  color: var(--ink);
+  margin: 2px 0 4px;
+}
+.flow-step .fs-desc {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+/* ============ CODE ============ */
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 14px 18px;
+  overflow-x: auto;
+  margin: 10px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.83rem;
+  line-height: 1.6;
+  color: var(--ink);
+  position: relative;
+}
+pre::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  background: var(--paper-soft);
+  padding: 2px 9px;
+  border-bottom-left-radius: 3px;
+  font-weight: 700;
+}
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.86em;
+  background: var(--code-bg);
+  padding: 1px 6px;
+  border-radius: 2px;
+  color: var(--plum);
+  font-weight: 500;
+}
+pre code { background: transparent; padding: 0; color: var(--ink); font-size: inherit; font-weight: 400; }
+
+.tok-kw { color: var(--coral); font-weight: 600; }
+.tok-fn { color: var(--navy); }
+.tok-str { color: var(--moss); }
+.tok-num { color: var(--plum); }
+.tok-cmt { color: var(--ink-faint); font-style: italic; }
+.tok-var { color: var(--plum); font-weight: 600; }
+
+/* ============ TERMINAL / FIGURE ============ */
+.shot {
+  margin: 16px 0 4px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.shot-chrome {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  background: #ECE7DA;
+  border-bottom: 1px solid var(--rule);
+}
+.shot-chrome .dot { width: 10px; height: 10px; border-radius: 50%; background: #CFC8B5; }
+.shot-chrome .dot.r { background: #E08A6F; }
+.shot-chrome .dot.y { background: #E0B86F; }
+.shot-chrome .dot.g { background: #8FB89A; }
+.shot-url {
+  margin-left: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--ink-faint);
+  background: var(--paper);
+  border: 1px solid var(--rule-soft);
+  border-radius: 10px;
+  padding: 3px 12px;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shot figcaption {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  color: var(--ink-faint);
+  padding: 9px 14px;
+  letter-spacing: 0.04em;
+  border-top: 1px dashed var(--rule-soft);
+  background: var(--paper);
+}
+.shot figcaption b { color: var(--plum); font-weight: 700; }
+.term { background: #1C2230; color: #D7DCE5; padding: 14px 16px; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; line-height: 1.75; overflow-x: auto; }
+.term .g { color: #8FCB9B; }
+.term .c { color: #7A8294; }
+.term .a { color: #E3C07A; }
+.term .u { color: #7FB0E0; }
+
+/* ============ CHAT BUBBLES ============ */
+.shot-body { padding: 20px; background: #FAF8F2; }
+.chat { display: flex; flex-direction: column; gap: 10px; }
+.bubble { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 0.86rem; line-height: 1.5; }
+.bubble.user { align-self: flex-end; background: var(--navy); color: #fff; border-bottom-right-radius: 4px; }
+.bubble.bot { align-self: flex-start; background: var(--paper); border: 1px solid var(--rule); color: var(--ink-soft); border-bottom-left-radius: 4px; }
+.bubble .who { font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; display: block; margin-bottom: 3px; }
+
+/* ============ FINISH ============ */
+.submission {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 32px 36px;
+  margin-top: 48px;
+  position: relative;
+}
+.submission .corner {
+  position: absolute;
+  top: -12px;
+  left: 24px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 4px 14px;
+  font-weight: 700;
+}
+.submission h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  letter-spacing: -0.015em;
+}
+.submission h2 em { font-style: italic; color: var(--plum); }
+.checklist { list-style: none; margin: 16px 0; }
+.checklist li {
+  padding: 10px 0 10px 36px;
+  position: relative;
+  border-bottom: 1px dashed var(--rule-soft);
+  color: var(--ink-soft);
+}
+.checklist li:last-child { border-bottom: none; }
+.checklist li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--paper);
+}
+.checklist li strong { color: var(--ink); }
+
+/* ============ FOOTER ============ */
+footer {
+  margin-top: 60px;
+  padding-top: 30px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.05em;
+}
+
+/* ============ ORNAMENT ============ */
+.ornament {
+  text-align: center;
+  margin: 36px 0;
+  color: var(--rule);
+  font-family: 'Fraunces', serif;
+  letter-spacing: 0.6em;
+  font-size: 0.9rem;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 720px) {
+  .container { padding: 32px 18px 60px; }
+  .brief { padding: 32px 24px; }
+  h1.project-title { font-size: 2rem; }
+  .info-strip { grid-template-columns: 1fr 1fr; }
+  .info-cell:nth-child(1), .info-cell:nth-child(2) { border-bottom: 1px solid var(--rule-soft); }
+  .info-cell:nth-child(2) { border-right: none; }
+  .flow { grid-template-columns: 1fr 1fr; }
+  .task-header { grid-template-columns: 44px 1fr; gap: 14px; }
+  .task-meta { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; margin-top: 8px; }
+  .task-num { width: 36px; height: 36px; font-size: 1.1rem; }
+  .task-body, .task-header { padding-left: 20px; padding-right: 20px; }
+  .submission { padding: 24px; }
+}
+
+@media print {
+  body { background: white; }
+  .container { max-width: 100%; padding: 20px; }
+  .task { page-break-inside: avoid; box-shadow: none; }
+  .brief, .submission, .shot { box-shadow: none; }
+  .brief::after { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- ============ BRIEF ============ -->
+<div class="brief">
+  <div class="tag-row">
+    <span class="tag course">Session 2 · Teaching Script</span>
+    <span class="tag level">For Instructors</span>
+    <span class="tag deadline">~ 100 min class</span>
+  </div>
+
+  <h1 class="project-title">Give Your Bot<br>a <em>Brain</em></h1>
+  <p class="project-sub">Instructor's lesson plan — what to say, what to demo, what to ask, and the mistakes to catch as students turn an echo bot into a thinking assistant.</p>
+
+  <div class="scenario">
+    <div class="scenario-label">How to use this script</div>
+    <p>This is the <strong>teacher-facing companion</strong> to the student guide (<code>session2_agent_guide_en.html</code>). Each segment lists <strong>🗣 Say this</strong> (lines you can read aloud), <strong>▶ Demo</strong> (live-code on the projector), <strong>🙋 Ask the class</strong> (checks for understanding), and <strong>⚠ Watch for</strong> (the errors students hit).</p>
+    <p>Pace yourself with the <strong>time badges</strong>. Total ≈ 100 minutes including a short break. Keep the student guide open so learners can follow the exact code while you narrate the "why".</p>
+  </div>
+</div>
+
+<!-- ============ INFO STRIP ============ -->
+<div class="info-strip">
+  <div class="info-cell">
+    <div class="info-label">Duration</div>
+    <div class="info-value">~100<small>minutes</small></div>
+  </div>
+  <div class="info-cell">
+    <div class="info-label">Format</div>
+    <div class="info-value">Live-code<small>+ guided practice</small></div>
+  </div>
+  <div class="info-cell">
+    <div class="info-label">Audience</div>
+    <div class="info-value">Session 1 done<small>echo bot working</small></div>
+  </div>
+  <div class="info-cell">
+    <div class="info-label">Outcome</div>
+    <div class="info-value">Smart bot<small>LLM + memory</small></div>
+  </div>
+</div>
+
+<!-- ============ LEARNING OBJECTIVES ============ -->
+<div class="objectives">
+  <h3>By the end, students can…</h3>
+  <ul>
+    <li>Explain the difference between a single <strong>LLM call</strong> and an <strong>agent</strong>, and the role of the system prompt</li>
+    <li>Explain <strong>why an LLM is stateless</strong> and how per-user memory restores context</li>
+    <li>Build a LangChain agent on <strong>Gemini</strong> and call it from the webhook with <code>reply()</code></li>
+    <li>Recognise and fix the <strong>three most common Session-2 errors</strong> (old API, quota, double-send)</li>
+    <li>Articulate <strong>why the bot hallucinates</strong> and what Session 3 will add to fix it</li>
+  </ul>
+</div>
+
+<!-- ============ MATERIALS ============ -->
+<div class="callout demo" style="margin-bottom: 8px;">
+  <div class="callout-label">Before class — set up</div>
+  <ul>
+    <li>Projector mirroring your editor + a terminal; font size large enough to read from the back.</li>
+    <li>Your own copy of the project with Session 1 working, and a <strong>fresh Gemini key</strong> ready to demo Step 1.</li>
+    <li>Confirm every student finished Session 1 (echo replies on Messenger). Anyone who didn't pairs up.</li>
+    <li>Open <code>session2_agent_guide_en.html</code> for students; share the link or file beforehand.</li>
+  </ul>
+</div>
+
+<!-- ============ AGENDA ============ -->
+<div class="section-heading">
+  <h2>Lesson <em>at a glance</em></h2>
+  <span class="section-tag">agenda</span>
+</div>
+
+<table class="dataset-table">
+  <thead>
+    <tr><th>Seg</th><th>Time</th><th>Focus &amp; goal</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>0</td><td>10 min</td><td><strong>Recap &amp; hook</strong> — replay the echo bot, expose its limitation, set today's goal</td></tr>
+    <tr><td>1</td><td>15 min</td><td><strong>Concept</strong> — LLM vs agent, the system prompt, why memory matters (no code yet)</td></tr>
+    <tr><td>2</td><td>10 min</td><td><strong>Setup</strong> — install LangChain, get a Gemini key, edit <code>.env</code></td></tr>
+    <tr><td>3</td><td>10 min</td><td><strong>System prompt</strong> — <code>prompts.py</code>, personality &amp; rules, hallucination</td></tr>
+    <tr><td>4</td><td>10 min</td><td><strong>Memory</strong> — <code>memory.py</code>, stateless LLM, per-user dict</td></tr>
+    <tr><td>—</td><td>5 min</td><td><strong>Break</strong></td></tr>
+    <tr><td>5</td><td>20 min</td><td><strong>The agent</strong> — <code>agent.py</code>, <code>create_agent</code>, singleton, <code>reply()</code></td></tr>
+    <tr><td>6</td><td>10 min</td><td><strong>Wire up</strong> — <code>main.py</code> startup + <code>webhook.py</code> swap</td></tr>
+    <tr><td>7</td><td>15 min</td><td><strong>Test &amp; debug</strong> — local CLI, live Messenger, break-and-fix</td></tr>
+    <tr><td>8</td><td>10 min</td><td><strong>Wrap-up</strong> — recap, hallucination problem, preview Session 3</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ SEGMENTS HEADER ============ -->
+<div class="section-heading">
+  <h2>The <em>script</em>, segment by segment</h2>
+  <span class="section-tag">9 segments</span>
+</div>
+
+<!-- ============ SEGMENT 0 ============ -->
+<div class="task">
+  <div class="task-header">
+    <div class="task-num">0</div>
+    <div class="task-title-block">
+      <div class="task-title">Recap &amp; <em>hook</em></div>
+      <div class="task-goal">Make them feel the echo bot's limitation</div>
+    </div>
+    <div class="task-meta"><div class="task-time">10 min</div></div>
+  </div>
+  <div class="task-body">
+    <div class="callout demo">
+      <div class="callout-label">Demo — replay last week</div>
+      <p>Send "hello" to your fanpage → bot echoes "hello". Then send "what time do you open?" → the bot parrots the question back. Let the absurdity land.</p>
+    </div>
+    <div class="callout say">
+      <div class="callout-label">Say this</div>
+      <p>"Last week we built a bot that always replies… with your own words. It's a parrot. A customer asks 'what are your prices?' and it says 'what are your prices?' back. Today we give it a brain — it will actually understand and answer, and remember what you said earlier."</p>
+    </div>
+    <div class="callout ask">
+      <div class="callout-label">Ask the class</div>
+      <p>"In one sentence — what's the <em>one thing</em> our bot can't do right now?" (Target answer: it doesn't understand or generate; it only repeats.)</p>
+    </div>
+    <div class="callout hint">
+      <div class="callout-label">Teaching tip</div>
+      <p>Write today's destination on the board: <strong>echo → understand + remember</strong>. Refer back to it at every segment so students always know where they are.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SEGMENT 1 ============ -->
+<div class="task">
+  <div class="task-header">
+    <div class="task-num">1</div>
+    <div class="task-title-block">
+      <div class="task-title">Concept: agent &amp; <em>memory</em></div>
+      <div class="task-goal">Build the mental model before any code</div>
+    </div>
+    <div class="task-meta"><div class="task-time">15 min</div></div>
+  </div>
+  <div class="task-body">
+    <h4>Three ideas to land</h4>
+    <div class="callout say">
+      <div class="callout-label">Say this — LLM vs agent</div>
+      <p>"An <strong>LLM</strong> is the brain — give it text, it predicts good text back. An <strong>agent</strong> is the brain plus a job description and, later, tools it can use. Today: brain + job description. Next session: we hand it tools."</p>
+    </div>
+    <div class="callout hint">
+      <div class="callout-label">Analogy — the new employee</div>
+      <p>The LLM is a clever new hire. The <strong>system prompt</strong> is their job description and rules ("be polite, never invent prices"). The <strong>memory</strong> is their notepad of the current conversation. Without the notepad, they forget the customer's last sentence the instant they reply.</p>
+    </div>
+    <div class="callout say">
+      <div class="callout-label">Say this — LLMs are stateless</div>
+      <p>"The model has <em>no memory between calls</em>. Every message is a blank-slate stranger — unless we hand it the past conversation each time. That's what <code>memory.py</code> will do: keep a notepad per customer and replay it on every call."</p>
+    </div>
+    <div class="callout ask">
+      <div class="callout-label">Ask the class</div>
+      <p>"If the model forgets everything between messages, how can it possibly understand 'what about cats?' after 'do you wash dogs?'" (Lead them to: we must <em>resend</em> the earlier turns — that's memory.)</p>
+    </div>
+    <h4>Draw this data path</h4>
+    <div class="flow">
+      <div class="flow-step"><div class="fs-num">1</div><div class="fs-name">Webhook</div><div class="fs-desc">gets (sender_id, text)</div></div>
+      <div class="flow-step"><div class="fs-num">2</div><div class="fs-name">Memory</div><div class="fs-desc">load this user's past turns</div></div>
+      <div class="flow-step"><div class="fs-num">3</div><div class="fs-name">Agent</div><div class="fs-desc">LLM reads prompt + history + new msg</div></div>
+      <div class="flow-step"><div class="fs-num">4</div><div class="fs-name">Reply</div><div class="fs-desc">save turn, send back</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SEGMENT 2 ============ -->
+<div class="task">
+  <div class="task-header">
+    <div class="task-num">2</div>
+    <div class="task-title-block">
+      <div class="task-title">Setup: install + <em>key</em></div>
+      <div class="task-goal">Everyone gets LangChain + a Gemini key</div>
+    </div>
+    <div class="task-meta"><div class="task-time">10 min</div></div>
+  </div>
+  <div class="task-body">
+    <div class="callout demo">
+      <div class="callout-label">Demo — install &amp; key</div>
+      <p>Live-run the install, then walk the AI Studio key flow on the projector. Students follow Steps 00–01 of the guide.</p>
+<pre data-lang="powershell">pip install -r requirements_session2.txt
+<span class="tok-cmt"># aistudio.google.com/apikey -> Create API key -> copy AIza...</span></pre>
+<pre data-lang=".env"><span class="tok-var">LLM_PROVIDER</span>=gemini
+<span class="tok-var">GOOGLE_API_KEY</span>=AIzaSy...</pre>
+    </div>
+    <div class="callout warning">
+      <div class="callout-label">Watch for</div>
+      <ul>
+        <li><code>.env</code> saved <strong>inside <code>.venv\</code></strong> instead of project root → key reads as empty. Have them verify location.</li>
+        <li>Editing <code>.env</code> but not <strong>restarting</strong> the server later — it's read once at startup.</li>
+        <li>Pasting the key into chat / committing it. Remind: secret, like a password.</li>
+      </ul>
+    </div>
+    <div class="callout say">
+      <div class="callout-label">Say this — free tier</div>
+      <p>"Gemini's free tier is plenty for class. We pick <code>gemini-2.5-flash</code> because some new keys have zero free quota on 2.0-flash — you'd hit a 429 and think your code is broken."</p>
+    </div>
+    <div class="callout expected">
+      <div class="callout-label">Checkpoint</div>
+      <p>Everyone's <code>python -c "import langchain"</code> works and the key verify prints <code>True</code>. Don't move on until all green — pair stragglers.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SEGMENT 3 ============ -->
+<div class="task">
+  <div class="task-header">
+    <div class="task-num">3</div>
+    <div class="task-title-block">
+      <div class="task-title">The <em>system prompt</em></div>
+      <div class="task-goal">prompts.py — and the hallucination idea</div>
+    </div>
+    <div class="task-meta"><div class="task-time">10 min</div></div>
+  </div>
+  <div class="task-body">
+    <div class="callout demo">
+      <div class="callout-label">Demo — write prompts.py</div>
+      <p>Type <code>SYSTEM_PROMPT</code> live (guide Step 02). Read the rules aloud as you type — students see the "job description" come to life.</p>
+    </div>
+    <div class="callout say">
+      <div class="callout-label">Say this — why rules matter</div>
+      <p>"This string is the most powerful lever you have. Change one line here and the bot's whole personality changes — no code edits. We'll prove that at the end."</p>
+    </div>
+    <div class="callout think">
+      <div class="callout-label">Concept — hallucination</div>
+      <p>Explain: with no data source, the model fills gaps with confident-sounding fiction. The "never invent prices/hours" rule tells it to defer instead of guessing. Set the expectation now so nobody is surprised when it still bluffs a little.</p>
+    </div>
+    <div class="callout ask">
+      <div class="callout-label">Ask the class</div>
+      <p>"Why can't a perfect prompt make the bot give the <em>correct</em> opening hours?" (Answer: the info isn't anywhere in the system — prompt can't invent truth. Foreshadows Session 3.)</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SEGMENT 4 ============ -->
+<div class="task">
+  <div class="task-header">
+    <div class="task-num">4</div>
+    <div class="task-title-block">
+      <div class="task-title">Conversation <em>memory</em></div>
+      <div class="task-goal">memory.py — a notepad per customer</div>
+    </div>
+    <div class="task-meta"><div class="task-time">10 min</div></div>
+  </div>
+  <div class="task-body">
+    <div class="callout demo">
+      <div class="callout-label">Demo — write memory.py</div>
+      <p>Type the dict + <code>get_history()</code> (guide Step 03). Emphasise the key is the customer's <strong>PSID</strong> — one notepad per person.</p>
+    </div>
+    <div class="callout say">
+      <div class="callout-label">Say this — why a dict, why RAM</div>
+      <p>"Simplest thing that works: a Python dictionary, customer-id → their messages. It lives in memory, so restarting the server wipes it. For a course that's fine; a real product would use a database — that's out of scope, on purpose."</p>
+    </div>
+    <div class="callout ask">
+      <div class="callout-label">Ask the class</div>
+      <p>"What happens to a customer's context if we restart uvicorn?" (Answer: gone — fresh notepad. Good moment to discuss the trade-off.)</p>
+    </div>
+    <div class="callout warning">
+      <div class="callout-label">Watch for</div>
+      <p>Wrong import path. It's <code>from langchain_core.chat_history import InMemoryChatMessageHistory</code> — not <code>langchain.memory</code> (an old 0.x location).</p>
+    </div>
+    <p style="margin-top:14px;"><strong>Take the 5-minute break here.</strong></p>
+  </div>
+</div>
+
+<!-- ============ SEGMENT 5 ============ -->
+<div class="task">
+  <div class="task-header">
+    <div class="task-num">5</div>
+    <div class="task-title-block">
+      <div class="task-title">Build the <em>agent</em></div>
+      <div class="task-goal">agent.py — the heart of the session</div>
+    </div>
+    <div class="task-meta"><div class="task-time">20 min</div></div>
+  </div>
+  <div class="task-body">
+    <div class="callout demo">
+      <div class="callout-label">Demo — write agent.py in two halves</div>
+      <p>Build <code>build_agent()</code> first (pick model, <code>create_agent</code>), then <code>reply()</code> (load history → invoke → save). Guide Step 04. Narrate every line — this is where understanding is won or lost.</p>
+    </div>
+    <div class="callout say">
+      <div class="callout-label">Say this — the singleton</div>
+      <p>"We build the agent <em>once</em> and store it in <code>_agent</code>. Building it spins up a network client — doing that on every message would be slow and wasteful. Build once, reuse forever."</p>
+    </div>
+    <div class="callout say">
+      <div class="callout-label">Say this — what reply() does</div>
+      <p>"Three moves: load the notepad, hand the model the prompt + notepad + new message, then write both the question and the answer back to the notepad. That last write is what makes turn 2 remember turn 1."</p>
+    </div>
+    <div class="callout warning">
+      <div class="callout-label">Watch for — the #1 trap: old API</div>
+      <p>Students will copy tutorials using <code>AgentExecutor</code> / <code>create_tool_calling_agent</code> → <code>ImportError</code>. Pre-empt it: "We're on LangChain 1.x. There is exactly one factory: <code>create_agent</code>. Anything mentioning AgentExecutor is from the old version — ignore it."</p>
+    </div>
+    <div class="callout ask">
+      <div class="callout-label">Ask the class</div>
+      <p>"Why is <code>reply()</code> declared <code>async</code> and why do we <code>await</code> the model call?" (Answer: network I/O; async lets the server handle other requests while waiting. The webhook is already async, so it fits.)</p>
+    </div>
+    <div class="callout expected">
+      <div class="callout-label">Checkpoint</div>
+      <p><code>python -c "import app.agent"</code> imports with no error for everyone before wiring.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SEGMENT 6 ============ -->
+<div class="task">
+  <div class="task-header">
+    <div class="task-num">6</div>
+    <div class="task-title-block">
+      <div class="task-title">Wire startup + <em>webhook</em></div>
+      <div class="task-goal">main.py builds once; webhook calls reply()</div>
+    </div>
+    <div class="task-meta"><div class="task-time">10 min</div></div>
+  </div>
+  <div class="task-body">
+    <div class="callout demo">
+      <div class="callout-label">Demo — main.py then webhook.py</div>
+      <p>Add the <code>lifespan</code> that calls <code>build_agent()</code> (Step 05). Then in the webhook, delete the echo line and call <code>reply()</code> (Step 06). Restart and point at the log line <code>Agent built (provider=gemini).</code></p>
+    </div>
+    <div class="callout say">
+      <div class="callout-label">Say this — lifespan</div>
+      <p>"<code>lifespan</code> is FastAPI's 'on startup / on shutdown' hook. Code before <code>yield</code> runs once when the server boots — perfect place to build our one agent."</p>
+    </div>
+    <div class="callout warning">
+      <div class="callout-label">Watch for — two classic bugs</div>
+      <ul>
+        <li><strong>Bot replies twice</strong> → student left two <code>send_message()</code> calls. Show the fix: keep exactly one.</li>
+        <li><strong>'NoneType' has no 'ainvoke'</strong> → forgot to wire <code>lifespan</code>, so <code>_agent</code> is still <code>None</code>. Tie the symptom back to Step 05.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SEGMENT 7 ============ -->
+<div class="task">
+  <div class="task-header">
+    <div class="task-num">7</div>
+    <div class="task-title-block">
+      <div class="task-title">Test, break, <em>debug</em></div>
+      <div class="task-goal">Prove memory; turn errors into lessons</div>
+    </div>
+    <div class="task-meta"><div class="task-time">15 min</div></div>
+  </div>
+  <div class="task-body">
+    <div class="callout demo">
+      <div class="callout-label">Demo — local CLI first</div>
+<pre data-lang="powershell">python scripts/test_locally.py
+<span class="tok-cmt"># You: do you wash poodles?</span>
+<span class="tok-cmt"># You: what about cats?     &lt;- proves memory</span></pre>
+      <p>Then go live on Messenger (uvicorn + ngrok from Session 1). Show the same two-turn test in the chat.</p>
+    </div>
+    <figure class="shot">
+      <div class="shot-chrome"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="shot-url">Messenger — the "memory" moment</span></div>
+      <div class="shot-body">
+        <div class="chat">
+          <div class="bubble user"><span class="who">Customer</span>do you wash poodles?</div>
+          <div class="bubble bot"><span class="who">Bot</span>Yes! We bathe and groom poodles. Want me to help you book a time?</div>
+          <div class="bubble user"><span class="who">Customer</span>what about cats?</div>
+          <div class="bubble bot"><span class="who">Bot</span>We groom cats too 🐱 — shall I note your details for the team?</div>
+        </div>
+      </div>
+      <figcaption><b>The payoff</b> — "what about cats?" only works if memory is wired. Pause and let the class see it.</figcaption>
+    </figure>
+    <div class="callout demo">
+      <div class="callout-label">Demo — break it on purpose (teaching gold)</div>
+      <p>Temporarily set the model to <code>gemini-2.0-flash</code> → show the <code>429 RESOURCE_EXHAUSTED</code>, then fix back to <code>2.5-flash</code>. This rehearses real debugging and removes fear of red text.</p>
+    </div>
+    <div class="callout say">
+      <div class="callout-label">Say this — prove the prompt's power</div>
+      <p>"Watch — I change one line in <code>prompts.py</code> to 'reply only in pirate English', save, re-run the CLI… same code, totally different bot. <em>The prompt is the product.</em>"</p>
+    </div>
+    <div class="callout ask">
+      <div class="callout-label">Ask the class</div>
+      <p>"The bot just told me it opens at 9am — but I never gave it hours. Where did that come from?" (Answer: hallucination. Perfect bridge to the wrap-up.)</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SEGMENT 8 ============ -->
+<div class="task">
+  <div class="task-header">
+    <div class="task-num">8</div>
+    <div class="task-title-block">
+      <div class="task-title">Wrap-up + <em>preview</em></div>
+      <div class="task-goal">Consolidate; set up Session 3</div>
+    </div>
+    <div class="task-meta"><div class="task-time">10 min</div></div>
+  </div>
+  <div class="task-body">
+    <div class="callout say">
+      <div class="callout-label">Say this — recap</div>
+      <p>"We went from a parrot to an assistant. Three new files gave it a brain (<code>agent</code>), a personality (<code>prompts</code>), and a memory (<code>memory</code>); two edits plugged it into Facebook. But it still bluffs about facts it was never told."</p>
+    </div>
+    <div class="callout think">
+      <div class="callout-label">The cliffhanger</div>
+      <p>"Next session we fix the bluffing: we give the bot a <strong>real knowledge base</strong>. It will look up your actual prices and hours in a vector database (Pinecone) before answering — that's Retrieval-Augmented Generation."</p>
+    </div>
+    <div class="callout ask">
+      <div class="callout-label">Exit ticket (1 question)</div>
+      <p>"In one line: why does our bot make up opening hours, and what will stop it next week?" Collect answers as you dismiss — instant read on who got the core idea.</p>
+    </div>
+    <div class="callout warning">
+      <div class="callout-label">Homework to assign</div>
+      <ul>
+        <li>Customise <code>SYSTEM_PROMPT</code> for <em>their own</em> business; test 5 questions via the CLI.</li>
+        <li>Apply the anti-hallucination rules and verify the bot defers instead of inventing.</li>
+        <li>Before Session 3: create a free <strong>Pinecone</strong> account (SMS OTP can be slow in the region — do it early).</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="ornament">· · ·</div>
+
+<!-- ============ INSTRUCTOR CHEAT SHEET ============ -->
+<div class="section-heading">
+  <h2>Error <em>cheat sheet</em></h2>
+  <span class="section-tag">keep this open</span>
+</div>
+
+<p style="margin-bottom: 8px; color: var(--ink-soft);">When a student raises a hand, scan this first:</p>
+
+<table class="dataset-table">
+  <thead>
+    <tr><th>Seg</th><th>Error</th><th>One-line fix</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>5</td><td>ImportError: AgentExecutor</td><td>Old API — use <code>from langchain.agents import create_agent</code></td></tr>
+    <tr><td>5</td><td>429 RESOURCE_EXHAUSTED</td><td>Model has no free quota — use <code>gemini-2.5-flash</code></td></tr>
+    <tr><td>6</td><td>Bot replies twice</td><td>Duplicate <code>send_message()</code> — keep one</td></tr>
+    <tr><td>6</td><td>NoneType has no 'ainvoke'</td><td><code>build_agent()</code> not wired in <code>lifespan</code> (Step 05)</td></tr>
+    <tr><td>2</td><td>key empty / auth fails</td><td><code>.env</code> in project root; restart uvicorn</td></tr>
+    <tr><td>7</td><td>UnicodeEncodeError 'charmap'</td><td>Windows console — the CLI's UTF-8 line handles it</td></tr>
+    <tr><td>4</td><td>cannot import InMemoryChatMessageHistory</td><td>Import from <code>langchain_core.chat_history</code></td></tr>
+  </tbody>
+</table>
+
+<!-- ============ FINISH ============ -->
+<div class="submission">
+  <div class="corner">End of class</div>
+  <h2>Everyone leaves with <em>this working</em></h2>
+  <p style="color: var(--ink-soft); margin-bottom: 12px;">Don't end until each student passes:</p>
+  <ul class="checklist">
+    <li><strong>Local CLI</strong> returns a real, sensible answer (not the input echoed)</li>
+    <li><strong>Memory proven</strong> — a follow-up question is answered in context</li>
+    <li><strong>Live on Messenger</strong> — the bot answers intelligently, replies exactly once</li>
+    <li><strong>Startup log</strong> shows <code>Agent built (provider=gemini).</code></li>
+    <li><strong>Concept check</strong> — student can say why the bot hallucinates and what Session 3 adds</li>
+  </ul>
+</div>
+
+<footer>
+  <span>Session 2 · Teaching Script</span>
+  <span>STEP IT Academy · AI Module 8</span>
+</footer>
+
+</div>
+
+</body>
+</html>

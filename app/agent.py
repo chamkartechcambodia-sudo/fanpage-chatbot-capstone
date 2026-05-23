@@ -7,35 +7,61 @@ Built across Session 2 (agent + memory) and Sessions 3-4 (tools).
 """
 import logging
 
+from langchain.agents import create_agent
+from langchain_core.messages import HumanMessage
+from langchain_google_genai import ChatGoogleGenerativeAI
+
 from app.config import settings
+from app.memory import get_history
+from app.prompts import SYSTEM_PROMPT
 
 logger = logging.getLogger(__name__)
+_agent = None  # singleton, set once in build_agent()
 
 
 def build_agent():
     """
-    Create the agent once, at app startup.
+    Create the agent once, at app startup, and cache it in the module-level
+    `_agent` singleton so we don't rebuild it on every message.
 
-    TODO (Session 2):
-      - Pick the model from config:
-          if settings.llm_provider == "gemini":  llm = ChatGoogleGenerativeAI(...)
-          elif settings.llm_provider == "openai": llm = ChatOpenAI(...)
-      - Load SYSTEM_PROMPT from app.prompts.
-      - Build the agent with create_tool_calling_agent(...) and wrap it in an AgentExecutor.
-    TODO (Session 3-4):
-      - Attach tools: search_faq (app.tools.faq_search) and save_to_sheet (app.tools.sheets).
+    Picks the LLM from settings.llm_provider (Gemini or OpenAI), then builds a
+    LangChain agent with create_agent() using SYSTEM_PROMPT.
+
+    Session 3-4: attach tools (search_faq, save_to_sheet) via the tools= argument.
     """
-    raise NotImplementedError("Built in Session 2.")
+    global _agent
+
+    if settings.llm_provider == "gemini":
+        llm = ChatGoogleGenerativeAI(
+            model="gemini-2.5-flash",
+            google_api_key=settings.google_api_key,
+        )
+    elif settings.llm_provider == "openai":
+        from langchain_openai import ChatOpenAI
+        llm = ChatOpenAI(model="gpt-4o-mini", api_key=settings.openai_api_key)
+    else:
+        raise ValueError(f"Unknown LLM_PROVIDER: {settings.llm_provider}")
+
+    # Session 3-4: add tools=[...] to the call below
+    _agent = create_agent(llm, tools=[], system_prompt=SYSTEM_PROMPT)
+    logger.info("Agent built (provider=%s).", settings.llm_provider)
+    return _agent
 
 
 async def reply(user_id: str, message: str) -> str:
     """
     The single entry point the webhook uses.
 
-    TODO (Session 2):
-      - history = get_history(user_id)        # from app.memory
-      - run the agent with `message` + `history`
-      - append the user message and the bot reply to `history`
-      - return the bot's reply text
+    Loads this user's conversation history, runs the agent on the new message
+    (with prior turns as context), saves both the user message and the bot reply
+    back to history, and returns the reply text.
     """
-    raise NotImplementedError("Built in Session 2.")
+    history = get_history(user_id)
+    result = await _agent.ainvoke(
+        {"messages": history.messages + [HumanMessage(content=message)]}
+    )
+    reply_text = result["messages"][-1].content
+
+    history.add_user_message(message)
+    history.add_ai_message(reply_text)
+    return reply_text
